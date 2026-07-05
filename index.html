@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawkins Kvíz '84 - Stranger Things Retro Edition (Javított)</title>
+    <style>
+        /* --- 80-as ÉVEK RETRO STÍLUS (CSS) --- */
+        
+        /* Alapozás: Sötét, sötét lila/fekete háttér, VHS glitch effektushoz */
+        body {
+            background-color: #121017;
+            color: #d1d1e0;
+            font-family: 'Courier New', Courier, monospace; /* Digitális, régi nyomtató hatás */
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Neon Glow Effektus */
+        .neon-text {
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #ff00ff, /* Neon pink */
+                0 0 20px #ff00ff,
+                0 0 25px #ff00ff,
+                0 0 30px #ff00ff,
+                0 0 35px #ff00ff;
+        }
+
+        /* Neon Kék */
+        .neon-blue {
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #00ffff, /* Neon kék */
+                0 0 20px #00ffff,
+                0 0 25px #00ffff;
+        }
+
+        /* VHS Glitch Effektus (Szimulált a háttéren) */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.05),
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 9999;
+            animation: glitch 2s infinite alternate;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(1px, 1px); }
+            20% { transform: translate(-1px, -1px); }
+            40% { transform: translate(-1px, 1px); }
+            60% { transform: translate(1px, -1px); }
+            80% { transform: translate(1px, 1px); }
+            100% { transform: translate(-1px, -1px); }
+        }
+
+        /* Kvíz Konténer */
+        #quiz-container {
+            background-color: rgba(0, 0, 0, 0.8); /* Sötét áttetsző panel */
+            border: 4px solid #ff00ff; /* Neon pink keret */
+            padding: 40px;
+            width: 80%;
+            max-width: 800px;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5); /* Neon pink árnyék */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Főcím */
+        #quiz-title {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        /* Kérdés */
+        #question {
+            font-size: 1.5em;
+            margin-bottom: 25px;
+        }
+
+        /* Válaszlehetőségek */
+        .answer-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: transparent;
+            border: 2px solid #00ffff; /* Neon kék keret */
+            color: #d1d1e0;
+            font-size: 1.2em;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background-color: #00ffff;
+            color: #000;
+            box-shadow: 0 0 20px #00ffff; /* Neon kék árnyék */
+        }
+
+        /* Tipp Gomb */
+        #hint-btn {
+            background-color: transparent;
+            border: 2px solid #ff00ff; /* Neon pink keret */
+            color: #ff00ff;
+            padding: 10px 20px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        #hint-btn:hover {
+            background-color: #ff00ff;
+            color: #000;
+            box-shadow: 0 0 15px #ff00ff; /* Neon pink árnyék */
+        }
+
+        /* Tipp Szöveg */
+        #hint-text {
+            color: #ff00ff;
+            margin-top: 10px;
+            font-style: italic;
+            display: none;
+        }
+
+        /* Visszajelzés */
+        #feedback {
+            margin-top: 30px;
+            font-size: 1.5em;
+            text-align: center;
+            text-transform: uppercase;
+            display: none;
+        }
+
+        /* 80-as évekbeli Zene Lejátszó (YouTube beágyazás) */
+        #music-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 10px #ff00ff;
+            background: #000;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- --- PÁLYA ELEMEK (HTML) --- -->
+    <div id="quiz-container">
+        <h1 id="quiz-title" class="neon-text">Hawkins Kvíz '84</h1>
+        
+        <div id="question-container">
+            <p id="question" class="neon-blue"></p>
+            <button class="answer-btn" id="ans1"></button>
+            <button class="answer-btn" id="ans2"></button>
+            <button class="answer-btn" id="ans3"></button>
+        </div>
+
+        <button id="hint-btn">Tipp?</button>
+        <p id="hint-text"></p>
+
+        <p id="feedback"></p>
+
+        <p style="text-align: center; color: #ff00ff; margin-top: 20px; text-transform: uppercase;">A Párti Pontszáma: <span id="score" class="neon-text">0</span></p>
+    </div>
+
+    <!-- --- 80-as ÉVEKBELI ZENE (YOUTUBE BEÁGYAZÁS) --- -->
+    <div id="music-container">
+        <!-- Használok egy Synthwave zenei mixet, szabadon használhatót. -->
+        <iframe width="300" height="150" src="https://www.youtube.com/embed/5U_K-4q8Dmk?autoplay=1&loop=1&playlist=5U_K-4q8Dmk" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <!-- --- KVÍZ LOGIKA ÉS TARTALOM (JS) --- -->
+    <script>
+        // Kérdések Adatbázisa (30+ kérdés, Tippel)
+        const quizData = [
+            { question: "Mi Eleven kedvenc étele?", answers: ["Burger", "Gofri", "Pizza"], correct: 1, hint: "Még az iskola büféjében sem árulják." },
+            { question: "Mivel játszanak a srácok Mike pincéjében az 1. évad elején?", answers: ["Monopoly", "Sakk", "Dungeons & Dragons"], correct: 2, hint: "Használj kockákat és mágiát." },
+            { question: "Mi Eleven titkos kódja az 1. évadban?", answers: ["10", "11", "12"], correct: 1, hint: "A száma és a neve is egyben." },
+            { question: "Ki Hopper rendőrfőnök lánya?", answers: ["Barbara", "Eleven", "Sara"], correct: 2, hint: "Sajnos az első évad előtt elhunyt." },
+            { question: "Ki Steve Harrington?", answers: ["Egy tudós", "Egy rendőr", "Egy diák, a 'Párti' idősebb barátja"], correct: 2, hint: "Már a 80-as évek végén ő volt a legmenőbb." },
+            { question: "Hol dolgozik Steve és Robin a 3. évadban?", answers: ["A játékteremben", "A fagyizóban", "A könyvtárban"], correct: 1, hint: "A matrózruha és a gofri a lényeg." },
+            { question: "Ki Joyce Byers?", answers: ["Mike anyja", "Eleven anyja", "Will és Jonathan anyja"], correct: 2, hint: "A karácsonyfaizzók segítségével kommunikált." },
+            { question: "Mi Hawkins Pub?", answers: ["Egy étterem", "A Fejjel Lefelé dimenzió", "A város neve"], correct: 2, hint: "A srácok itt laknak." },
+            { question: "Ki Mr. Clarke?", answers: ["Tudományos tanár", "A rendőrfőnök", "Egy szörny"], correct: 0, hint: "Tiszta logikus, mint a fizika." },
+            { question: "Mivel kommunikál Will a Fejjel Lefelé-ből Joyce-al?", answers: ["Írógéppel", "Karácsonyfaizzókkal", "Telefonon"], correct: 1, hint: "Fuss a jó válaszért!" },
+            { question: "Mi Demogorgon?", answers: ["Egy D&D szörny neve", "Egy tudós", "Hawkins Public Library"], correct: 0, hint: "Mike pincéjében a kockadobáskor már hallottál róla." },
+            { question: "Ki Nancy Wheeler?", answers: ["Eleven anyja", "Mike nővére", "A város polgármestere"], correct: 1, hint: "A pisztolykezelésben is mester." },
+            { question: "Ki Barb?", answers: ["Nancy barátnője", "Hopper lánya", "Egy szörny"], correct: 0, hint: "A Fejjel Lefelé-be került, sajnos..." },
+            { question: "Milyen kísérleti bázis van Hawkins Public Library közelében?", answers: ["Egy atomreaktor", "Egy titkos kutatólabor", "Egy játékgyár"], correct: 1, hint: "Mr. Clarke szerint mágneses zavarok vannak." },
+            { question: "Mi Eleven?", answers: ["Egy kísérleti alany", "A polgármester lánya", "Egy szörny"], correct: 0, hint: "Hawkins Lab-ban nevelték." },
+            { question: "Ki Dart?", answers: ["Egy kutya", "Egy tudós", "Dustin szörnye"], correct: 2, hint: "A gofri a kedvence, mint Elevené." },
+            { question: "Ki Billy?", answers: ["A Párti legfiatalabb tagja", "Dustin apja", "Max bátyja"], correct: 2, hint: "A kocsija és a 80-as évekbeli stílusa..."},
+            { question: "Mi Hawkins Middle School?", answers: ["Egy étterem", "Egy iskola", "A Starcourt Mall"], correct: 1, hint: "Mr. Clarke tantárgyait itt tanulják." },
+            { question: "Ki Kali?", answers: ["Eleven nővére (Eight)", "Hopper barátnője", "A Fejjel Lefelé-be került lany"], correct: 0, hint: "Ismerős szám, de más képességgel." },
+            { question: "Ki Mind Flayer?", answers: ["Egy D&D szörny", "Az Upside Down-ból jött árnyéklény", "Steve Harrington apja"], correct: 1, hint: "A sötétségből érkezett és Will-t is meg akarta fertőzni." },
+            { question: "Melyik kasztot játsza Will Byers a D&D-ben?", answers: ["Paladin", "Ranger", "The Cleric"], correct: 2, hint: "A Párti gyógyítója." },
+            { question: "Melyik kasztot játsza Dustin a D&D-ben?", answers: ["Paladin", "Bard", "Cleric"], correct: 0, hint: "A Párti harcosa." },
+            { question: "Melyik kasztot játsza Mike a D&D-ben?", answers: ["Ranger", "Paladin", "Bard"], correct: 2, hint: "A Párti vezetője." },
+            { question: "Melyik kasztot játsza Lucas a D&D-ben?", answers: ["Ranger", "Cleric", "Paladin"], correct: 0, hint: "A Párti íjásza." },
+            { question: "Hány oldalú a D&D-ben használt kocka?", answers: ["6", "12", "20"], correct: 2, hint: "Képes mágiát és szörnyeket is megidézni." },
+            { question: "Ki Jonathan Byers?", answers: ["Steve barátja", "Dustin anyja", "Will bátyja"], correct: 2, hint: "Nancy Wheeler barátja." },
+            { question: "Ki Barbara Holland?", answers: ["Nancy barátnője", "Steve Harrington anyja", "A polgármester lanya"], correct: 0, hint: "Sajnos az Upside Down-ba került." },
+            { question: "Ki Terry Ives?", answers: ["Nancy Wheeler anyja", "Hawkins polgármestere", "Eleven anyja"], correct: 2, hint: "A Hawkins Lab-ban volt kísérleti alany." },
+            { question: "Hányadik számú kísérleti alany Eleven anyja?", answers: ["001", "008", "011"], correct: 2, hint: "Úgy tűnik, a kislánya örökölte az erejét." },
+            { question: "Ki Benny?", answers: ["Steve barátja", "Benny's Burgers tulajdonosa", "A Párti tagja"], correct: 1, hint: "A Fejjel Lefelé-be került..." }
+        ];
+
+        // 20 Féle Különböző Stranger Things Stílusú Dicséret (Jó Válasz)
+        const positiveFeedback = [
+            "Tiszta logikus, mint Mr. Clarke!",
+            "Tisztelet a Hellfire Club-tól!",
+            "Hoppers rendőrfőnök büszke!",
+            "Hawkins megmentve!",
+            "Zárd be a kaput legközelebb!",
+            "Tiszta 8-bites mester!",
+            "A gofri neked is jár!",
+            "Dustin Cerebro-ja szerint tökéletes!",
+            "Zárd le az Upside Down-t!",
+            "Tizi ereje veled van!",
+            "Koncentrálj, mint Eleven!",
+            "Demogorgon elkergetve!",
+            "Dicséret a Byers pincéből!",
+            "Tiszta retro elme!",
+            "Helyes, mint a karácsonyfaizzók!",
+            "D&D mesterek büszkesége!",
+            "Fuss a jó válaszért, megérte!",
+            "Hawkins Lab-ban mester vagy!",
+            "D&D-ben a Paladin dicsérete!",
+            "Tisztelgés a Starcourt fagyizóból!"
+        ];
+
+        // 20 Féle Különböző Motiváció (Rossz Válasz)
+        const negativeFeedback = [
+            "Zavar van a Fejjel Lefelé-ben!",
+            "Ne hagyd magad az Upside Down-ba!",
+            "Koncentrálj, mint Tizi a sötétben!",
+            "Valami zavar van a Walkie-talkie-ban...",
+            "Demogorgon közeleg...",
+            "Fusss, fuss, fuss a jó válaszért!",
+            "Koncentrálj a fényekre, mint Joyce Byers!",
+            "Ne hagyd magad Eleven kísérletei után!",
+            "Keress egy barátot, a Párti segít!",
+            "Hoppers rendőrfőnök szerint keress segítséget!",
+            "Ne hagyd, hogy Dart elvegye a gofri-t!",
+            "A Fejjel Lefelé-ben nem fog működni!",
+            "Úgy tűnik, a sötétségből érkezett...",
+            "Valami furcsa van a Starcourt Mall közelében...",
+            "Keress walkie-talkie segítséget Dustin Cerebro-járól!",
+            "Koncentrálj a mágneses zavarokra, mint Mr. Clarke!",
+            "A sötétség ereje téged is fertőz!",
+            "Demokutya támadás, fuss a jó válaszért!",
+            "D&D kocka nem mutatott mágiát...",
+            "A Fejjel Lefelé-ben minden zavaros..."
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        // Elemek Beszerzése
+        const questionEl = document.getElementById("question");
+        const ans1El = document.getElementById("ans1");
+        const ans2El = document.getElementById("ans2");
+        const ans3El = document.getElementById("ans3");
+        const hintBtnEl = document.getElementById("hint-btn");
+        const hintTextEl = document.getElementById("hint-text");
+        const feedbackEl = document.getElementById("feedback");
+        const scoreEl = document.getElementById("score");
+
+        // Kvíz Betöltése
+        function loadQuiz() {
+            resetState();
+            if (currentQuestion < quizData.length) {
+                const currentData = quizData[currentQuestion];
+                questionEl.innerText = `${currentQuestion + 1}. ${currentData.question}`;
+                ans1El.innerText = currentData.answers[0];
+                ans2El.innerText = currentData.answers[1];
+                ans3El.innerText = currentData.answers[2];
+                hintTextEl.innerText = `Tipp: ${currentData.hint}`;
+            } else {
+                showFinalResult();
+            }
+        }
+
+        // Alaphelyzetbe Állítás
+        function resetState() {
+            hintTextEl.style.display = "none";
+            feedbackEl.style.display = "none";
+            ans1El.disabled = false;
+            ans2El.disabled = false;
+            ans3El.disabled = false;
+            ans1El.style.backgroundColor = "transparent";
+            ans1El.style.color = "#d1d1e0";
+            ans2El.style.backgroundColor = "transparent";
+            ans2El.style.color = "#d1d1e0";
+            ans3El.style.backgroundColor = "transparent";
+            ans3El.style.color = "#d1d1e0";
+        }
+
+        // Válasz Ellenőrzése
+        function checkAnswer(answerIndex) {
+            const currentData = quizData[currentQuestion];
+            ans1El.disabled = true;
+            ans2El.disabled = true;
+            ans3El.disabled = true;
+            feedbackEl.style.display = "block";
+
+            if (answerIndex === currentData.correct) {
+                score++;
+                scoreEl.innerText = score;
+                feedbackEl.innerText = positiveFeedback[Math.floor(Math.random() * positiveFeedback.length)];
+                feedbackEl.className = "neon-text"; // Neon pink jó válaszhoz
+                const correctBtn = document.getElementById(`ans${answerIndex + 1}`);
+                correctBtn.style.backgroundColor = "#ff00ff";
+                correctBtn.style.color = "#000";
+            } else {
+                feedbackEl.innerText = negativeFeedback[Math.floor(Math.random() * negativeFeedback.length)];
+                feedbackEl.className = "neon-blue"; // Neon kék rossz válaszhoz
+                const wrongBtn = document.getElementById(`ans${answerIndex + 1}`);
+                wrongBtn.style.backgroundColor = "#00ffff";
+                wrongBtn.style.color = "#000";
+                const correctBtn = document.getElementById(`ans${currentData.correct + 1}`);
+                correctBtn.style.backgroundColor = "#ff00ff";
+                correctBtn.style.color = "#000";
+            }
+
+            // Késleltetett kérdésváltás
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuiz();
+            }, 3000); // 3 másodperc visszajelzés
+        }
+
+        // Tipp Megjelenítése
+        hintBtnEl.addEventListener("click", () => {
+            hintTextEl.style.display = "block";
+        });
+
+        // Válasz Gombok Eseményei
+        ans1El.addEventListener("click", () => checkAnswer(0));
+        ans2El.addEventListener("click", () => checkAnswer(1));
+        ans3El.addEventListener("click", () => checkAnswer(2));
+
+        // Végső Eredmény Megjelenítése
+        function showFinalResult() {
+            questionEl.innerText = `A Hawkins-i Küldetés Vége!`;
+            ans1El.style.display = "none";
+            ans2El.style.display = "none";
+            ans3El.style.display = "none";
+            hintBtnEl.style.display = "none";
+            scoreEl.parentNode.style.fontSize = "2em";
+            let finalMessage = "";
+            if (score === quizData.length) {
+                finalMessage = "Tiszta logikus, mint Mr. Clarke! Megmentetted Hawkins-t!";
+            } else if (score >= quizData.length * 0.8) {
+                finalMessage = "Dicséret a Hellfire Club-tól! Igazi HawkinsAV Club tag vagy!";
+            } else if (score >= quizData.length * 0.5) {
+                finalMessage = "Hoppers rendőrfőnök szerint elkergetted a szörnyet, de légy óvatos!";
+            } else {
+                finalMessage = "Úgy tűnik, a sötétség ereje téged is fertőz... Koncentrálj legközelebb a jó válaszra!";
+            }
+            feedbackEl.innerText = finalMessage;
+            feedbackEl.className = "neon-text";
+            feedbackEl.style.display = "block";
+        }
+
+        // Kvíz Elindítása
+        loadQuiz();
+    </script>
+</body>
+</html>
